@@ -1,64 +1,89 @@
 #!/usr/bin/env python3
-"""Save the Burnt Rice: A Three-Step Kitchen Rescue.
+"""Rescue the good rice sitting above a scorched pot bottom.
 
-A tiny, dependency-free entry generator for a make.fun bounty that asks
-for exactly three short, practical steps to rescue the edible top layer
-of rice from a pot whose bottom has scorched.
+Why the rescue is ordered this way
+----------------------------------
+The damage in a burnt pot is local: the grains touching the base are
+black and bitter, while the layer above them is often perfectly fine.
+The danger is mixing. One stir drags char and smoke through rice that
+was still clean, so separation has to come before everything else.
+Spooning only the pale top into another bowl, and deliberately
+abandoning both the crust and a thin buffer layer just over it, keeps
+stray dark flecks out even when the burnt line is ragged.
 
-Kitchen reasoning behind the wording
-------------------------------------
-1. Isolation before anything else. Stirring or scraping is the fastest
-   way to fold bitter, blackened grains and their smoky flavour through
-   the whole pot, so the first move is to take the pot off the heat and
-   lift only the clean upper layer into a fresh bowl. Deliberately
-   leaving the burnt base behind, plus a thin sacrificial layer of rice
-   just above it, keeps charred fragments out of the rescued portion
-   even where the scorch line is uneven.
-2. Odour absorption without wetting the grains. A slice of plain white
-   bread laid directly on the hot rice under a cover is a classic
-   rescue trick: the porous crumb traps steam carrying the burnt smell
-   while the rice rests for five to ten minutes. The bread is then
-   thrown away, taking much of that odour with it. Unlike rinsing,
-   re-steaming with extra liquid, or stirring in sauces, this adds no
-   water, so the grains stay separate instead of turning mushy.
-3. Gentle finishing. Fluffing with a fork rather than pressing with a
-   spoon separates the grains and lets any last trapped steam escape
-   without crushing them. The explicit "add no water" guards the
-   texture at the exact moment a cook might be tempted to re-wet the
-   rice, and tasting before serving confirms the rescue worked.
+What remains after that is mostly a smell problem, not a cooking
+problem. The rescued rice is already tender, so adding water or
+re-steaming would only make it soggy. A slice of plain white bread
+resting on the hot grains under a lid works differently: its soft,
+porous crumb catches the steamy air that carries the burnt odour, and
+when the bread is thrown away the smell goes with it. Five to ten
+minutes is long enough for that exchange without letting the rice go
+cold.
 
-Output contract
----------------
-The entry is a single line of exactly three numbered steps and must fit
-the strict 1-280 character gate. Running this script writes that text,
-with no trailing newline, to ``entry.txt`` inside the directory named
-by the ``OUTPUT_DIR`` environment variable (falling back to the current
-working directory when the variable is unset), creating the directory
-if needed, and also prints the entry to standard output. The script is
-pure standard library, deterministic, and safe to run repeatedly: every
-run produces byte-identical output.
+Finishing is about texture. A fork lifts and separates grains where a
+spoon would press them together, and leaving extra water out protects
+the fluffiness the first two steps preserved. A quick taste at the end
+is the honest check that the rescue actually worked before serving.
+
+What this program does
+----------------------
+It assembles the three steps into one line, checks the result against
+the entry rules (exactly three numbered steps, a single line, between
+1 and 280 characters), writes it without a trailing newline to
+``entry.txt`` in the folder named by ``OUTPUT_DIR`` (the current folder
+when that variable is unset, created if missing), and prints the same
+line. Only the standard library is used, and every run writes exactly
+the same bytes, so running it twice is harmless.
 """
 
 import os
 from pathlib import Path
 
-ENTRY = (
+# Each step is kept apart so the three-step shape is visible in the code
+# and can be checked before the steps are joined into the final line.
+STEPS = (
     "1. Don't stir or scrape. Off the heat, spoon the clean top layer "
-    "into a fresh bowl, leaving the burnt base and a thin layer above "
-    "it. 2. Lay white bread on the hot rice, cover 5-10 min to absorb "
-    "the burnt smell, then discard it. 3. Fluff with a fork, add no "
-    "water, taste, serve."
+    "into a fresh bowl, leaving the burnt base and a thin layer above it.",
+    "2. Lay white bread on the hot rice, cover 5-10 min to absorb "
+    "the burnt smell, then discard it.",
+    "3. Fluff with a fork, add no water, taste, serve.",
 )
+
+ENTRY = " ".join(STEPS)
+
+MAX_LENGTH = 280
+
+
+def validate_entry(text: str) -> None:
+    """Reject anything that is not one line of three numbered steps."""
+    if not text.strip():
+        raise ValueError("entry must not be empty or only whitespace")
+    if not 1 <= len(text) <= MAX_LENGTH:
+        raise ValueError(
+            f"entry must be 1-{MAX_LENGTH} characters, got {len(text)}"
+        )
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    markers = [text.find(f"{number}. ") for number in (1, 2, 3)]
+    if markers[0] != 0 or -1 in markers or markers != sorted(markers):
+        raise ValueError("entry must hold steps 1, 2 and 3 in order")
+    if " 4. " in text:
+        raise ValueError("entry must hold exactly three steps, not four")
+
+
+def write_entry() -> Path:
+    """Validate the entry, save it under OUTPUT_DIR, and return its path."""
+    validate_entry(ENTRY)
+    output_dir = Path(os.environ.get("OUTPUT_DIR", "."))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    entry_path = output_dir / "entry.txt"
+    entry_path.write_text(ENTRY, encoding="utf-8")
+    return entry_path
 
 
 def main() -> None:
-    """Validate the entry, write it to $OUTPUT_DIR/entry.txt, and print it."""
-    if not 1 <= len(ENTRY) <= 280:
-        raise ValueError(f"entry must be 1-280 characters, got {len(ENTRY)}")
-
-    output_dir = Path(os.environ.get("OUTPUT_DIR", "."))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
+    """Write the entry file and echo the same line to the terminal."""
+    write_entry()
     print(ENTRY)
 
 

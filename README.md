@@ -4,21 +4,31 @@
 [![rank](https://make.fun/badge/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea/Buruhcrypto777/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea/rank.svg)](https://make.fun/bounty/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea?utm_source=github&utm_medium=readme)
 [![reward](https://make.fun/badge/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea/Buruhcrypto777/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea/reward.svg)](https://make.fun/bounty/u-kiencx-save-the-burnt-rice-a-three-step-kitchen-425b32ea?utm_source=github&utm_medium=readme)
 
-A scorched pot bottom does not have to mean the whole batch is lost. This
-little project holds a three-step rescue for the clean rice sitting above
-the burn: lift that top layer out without stirring the char through it,
-let a slice of white bread under a lid soak up the smoky smell while the
-rice rests, then fork-fluff and serve without adding any water that would
-turn the grains soft and sticky.
+A blackened layer at the bottom of the pot rarely ruins everything
+above it — unless somebody stirs. This project packages a short rescue
+for the rice that never touched the scorch: move the clean top layer
+into a fresh bowl while leaving the crust and a thin buffer behind,
+rest a slice of white bread on the hot grains under a lid so it can
+carry the smoky smell away, then lift the grains apart with a fork and
+serve them without adding water.
 
-## Run it
+## Why this order
+
+Separation comes first because char mixed through good rice cannot be
+unmixed. The bread step deals with odour only, so it adds no moisture
+to rice that is already cooked and tender. Fork-fluffing at the end
+keeps the grains separate instead of pressed together, which is the
+texture the whole rescue is trying to protect.
+
+## Running it
 
 ```bash
 OUTPUT_DIR=./out python3 main.py
 ```
 
-The script uses only the Python standard library. It prints the rescue
-steps and writes the same text to `entry.txt` inside `OUTPUT_DIR`
-(or the current directory when that variable is not set). The entry is a
-single line of three numbered steps, sized to fit a strict 280-character
-limit, and repeated runs always produce identical bytes.
+Nothing beyond the Python standard library is needed. The program
+checks its own output before writing — one line, exactly three
+numbered steps, no more than 280 characters — then saves that line to
+`entry.txt` inside `OUTPUT_DIR` (the current folder if the variable is
+unset) and prints it as well. Running it again rewrites the identical
+bytes.
